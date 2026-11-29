@@ -8,6 +8,25 @@
 
 **dsh 插件 · 登录态驱动的浏览器数据引擎。** 经 [OpenCLI](https://github.com/jackwener/OpenCLI) daemon + BrowserBridge 扩展驱动你日常使用的真实浏览器(Chrome/Edge),提供 170+ 站点一步式结构化命令、登录态网页原语、定时采集、真实性判定、推送通知与带出处的运行回放。dsh 内置 web 工具面向匿名检索;本插件补上账号视角的一半——所有数据来自你已登录的会话,所有写操作先经人工审批。
 
+**装好后,对 agent 说一句话就是全部上手**,不需要先读完本文档:
+
+> 「每天早 9 点把知乎热榜发到我飞书,出现"AI"关键词立刻推」
+
+agent 会:建 cron 定时任务 → 用你登录态跑首轮真实采集 → 配好飞书推送。之后每天自动执行,变化与关键词命中即推,失败如实说明原因;面板「自动化」页可看任务时间线与全部运行历史。
+
+| 硬数字 | 当场复现 |
+|---|---|
+| **171 站 / 1,225 命令**(其中写命令 307) | `opencli list --format json` 全量分页(上游 cli-manifest.json 实取,2026-11-27) |
+| **840 项单元/集成测试全绿** | 仓库根 `npm test` |
+| **性能基线** 5 项(daemon 探测中位 328ms、adapters 单页 351ms、事件档尾读、快照史读、state 序列化) | 仓库根 `node .build-tools/rpc-bench.cjs` |
+| **0 遥测上传 · 写命令 fail-closed** | 源码 `grep -ri telemetry src/` 零命中;审批门不变量测试在档(每条 allow ⟹ 只读意图) |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/IKEASven69/dsh-opencli/opencli-release/docs/assets/readme/demo-panel.png" width="49%" alt="面板总览(合成数据示意图)">
+  <img src="https://raw.githubusercontent.com/IKEASven69/dsh-opencli/opencli-release/docs/assets/readme/demo-conversation.png" width="49%" alt="对话执行卡(合成数据示意图)">
+</p>
+<p align="center"><sub>示意图:界面元素与数据均为合成,非真实采集;面板为 dsh 设置内实际渲染形态。</sub></p>
+
 - 面向使用者:安装与面板操作见 [快速开始](#快速开始);全部能力清单见 [功能矩阵](#功能矩阵)
 - 面向 agent:SKILL.md 已随包分发,会话内可直接发现并调用;命令行入口 `dsh-opencli-ctl`
 - 面向贡献者:源码、issue 与发布记录见 [GitHub 仓库](https://github.com/IKEASven69/dsh-opencli)

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- README 演示图源文件:全部为合成数据(虚构榜单条目),右上角带「演示数据」水印。
+     数字口径与 README 一致:171 站 / 1,225 命令(cli-manifest.json 实取)。
+     用本地 http 服务打开,分别截取 #panel 与 #conv 两节生成 PNG。 -->
+<html lang="zh">
+<head>
+<meta charset="utf8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI","Microsoft YaHei",sans-serif; }
+  body { background:#141518; color:#e8eaed; }
+  .wrap { width:760px; padding:0 0 40px; }
+  section { position:relative; background:#1b1d21; border:1px solid #2a2d33; border-radius:14px; margin:24px; overflow:hidden; }
+  .wm { position:absolute; top:10px; right:14px; font-size:11px; color:#5b6068; border:1px solid #3a3e45; border-radius:4px; padding:2px 8px; z-index:9; }
+  /* ── 面板总览(合成) ── */
+  #panel { padding:22px 26px 26px; }
+  .hdr { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .logo { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#4d6bfe,#7b5cff); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .hdr h2 { font-size:17px; color:#fff; }
+  .hdr p { font-size:12px; color:#9aa0a8; margin-top:2px; }
+  .tabs { display:flex; gap:6px; margin:14px 0; }
+  .tab { font-size:12px; padding:6px 14px; border-radius:8px; color:#9aa0a8; background:#22252a; }
+  .tab.on { background:#4d6bfe; color:#fff; }
+  .chips { display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; }
+  .chip { font-size:11px; color:#a8adb5; background:#22252a; border-radius:6px; padding:4px 10px; }
+  .chip b { color:#34c759; margin-right:4px; }
+  .banner { font-size:12px; color:#34c759; background:rgba(52,199,89,.08); border:1px solid rgba(52,199,89,.25); border-radius:8px; padding:8px 12px; margin:10px 0 16px; }
+  .sec { font-size:13px; color:#c8ccd2; margin:14px 0 8px; }
+  .runrow { display:flex; gap:8px; }
+  .cmd { flex:1; font-family:Consolas,monospace; font-size:13px; background:#101114; border:1px solid #2a2d33; border-radius:8px; padding:9px 12px; color:#d7dbe0; }
+  .btn { font-size:12px; background:#4d6bfe; color:#fff; border-radius:8px; padding:9px 16px; }
+  .out { font-family:Consolas,monospace; font-size:12px; background:#101114; border:1px solid #2a2d33; border-radius:8px; padding:10px 12px; margin-top:10px; color:#b7bcc3; line-height:1.7; }
+  .out .ok { color:#34c759; } .out .dim { color:#6d737b; }
+  .quick { display:flex; justify-content:space-between; font-size:12px; color:#a8adb5; background:#22252a; border-radius:8px; padding:9px 12px; margin-top:8px; }
+  .quick code { color:#7fa0ff; font-family:Consolas,monospace; }
+  /* ── 对话卡(合成) ── */
+  #conv { padding:22px 26px 26px; background:#17181c; }
+  .msg.user { margin-left:auto; max-width:80%; background:#2b2f36; color:#e8eaed; font-size:13px; border-radius:12px 12px 4px 12px; padding:10px 14px; width:fit-content; }
+  .stamp { font-size:11px; color:#5b6068; margin:6px 0 14px; text-align:right; }
+  .toolcard { border:1px solid #2a2d33; border-radius:10px; background:#1b1d21; padding:12px 14px; margin:10px 0; }
+  .head { font-size:12.5px; color:#d7dbe0; }
+  .head .g { color:#34c759; }
+  .fence { font-family:Consolas,monospace; font-size:12px; background:#101114; border-radius:8px; padding:8px 10px; margin-top:8px; color:#b7bcc3; line-height:1.65; white-space:pre-wrap; }
+  .agent { font-size:13px; color:#c8ccd2; margin-top:12px; line-height:1.7; }
+  .agent b { color:#fff; }
+  .note { font-size:11px; color:#5b6068; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="panel">
+  <span class="wm">演示数据</span>
+  <div class="hdr">
+    <div class="logo">🜲</div>
+    <div><h2>OpenCLI 浏览器代理</h2><p>驱动你登录态的真实浏览器 · 171 站 / 1,225 命令一步式执行 · 由 OpenCLI daemon 驱动</p></div>
+  </div>
+  <div class="tabs"><span class="tab on">总览</span><span class="tab">命令</span><span class="tab">自动化</span><span class="tab">安全与设置</span><span class="tab">画布</span></div>
+  <div class="chips">
+    <span class="chip"><b>●</b>daemon</span><span class="chip"><b>●</b>Bridge</span>
+    <span class="chip">zhihu ✓</span><span class="chip">bilibili ✓</span><span class="chip">github ✓</span><span class="chip">weibo ✓</span>
+  </div>
+  <div class="banner">✔ 一切正常:daemon 运行中,扩展已连接,登录态巡检 4/4</div>
+  <div class="sec">▶ 试试看 <span class="btn" style="padding:3px 10px;margin-left:6px">运行</span></div>
+  <div class="runrow"><div class="cmd">site zhihu hot</div></div>
+  <div class="out"><span class="ok">$ site zhihu hot — ✓ exit 0 ·(实测有效 P=0.93)</span>
+1 榜一示例条目 <span class="dim">热度 984万</span>
+2 榜二示例条目 <span class="dim">热度 502万</span>
+3 榜三示例条目 <span class="dim">热度 331万</span> <span class="dim">……(合成数据)</span></div>
+  <div class="sec">⚡ 实用快捷 <span style="font-size:11px;color:#6d737b">点击 → 填入输入框;Ctrl+Enter 直接跑</span></div>
+  <div class="quick"><span>知乎热榜</span><code>site zhihu hot</code></div>
+  <div class="quick"><span>GitHub 通知</span><code>site github notifications</code></div>
+  <div class="quick"><span>三站热榜</span><code>site_batch hot</code></div>
+</section>
+
+<section id="conv">
+  <span class="wm">演示数据</span>
+  <div class="msg user">每天早 9 点把知乎热榜发到我飞书,有"AI"关键词立刻推</div>
+  <div class="stamp">14:02</div>
+  <div class="toolcard">
+    <div class="head">▣ site · zhihu · hot — <span class="g">✓</span> exit 0 ·(实测有效 P=0.93)</div>
+    <div class="fence">$ site zhihu hot
+
+1 榜一示例条目 热度 984万
+2 榜二示例条目 热度 502万 ……(合成数据)</div>
+  </div>
+  <div class="toolcard">
+    <div class="head">▣ site_batch · hot × 3 站 — <span class="g">✓</span> 3/3 站成功</div>
+    <div class="fence">| 站点 | 状态 | P |
+| --- | --- | --- |
+| zhihu | ✓ 有效 | 0.93 |
+| bilibili | ✓ 有效 | 0.91 |
+| juejin | ✓ 有效 | 0.95 |</div>
+  </div>
+  <div class="agent"><b>已建好定时任务:</b><code style="color:#7fa0ff">site zhihu hot</code> · cron <code style="color:#7fa0ff">0 9 * * *</code> · watch <code style="color:#7fa0ff">AI</code> · 推送飞书。明早 9 点起自动执行;变化与关键词命中都会推给你,失败会如实说明原因。</div>
+  <div class="note">示意图:界面元素与数据均为合成,非真实采集;面板为 dsh 设置内实际渲染形态。</div>
+</section>
+
+</div>
+</body>
+</html>

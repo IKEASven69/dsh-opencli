@@ -4,6 +4,15 @@
 > 有插件工具的会话(CLI/ZCode 等)直接用工具;没有工具的会话(面板聊天)用 shell 跑 `dsh-opencli-ctl`(下述,能力等价)。
 > 核心优势:跑在用户**真实浏览器+真实登录态**上,数据带出处(命令+时间+快照),不是匿名爬取。
 
+## 先体检,再动手(环境没就绪时的一切失败都省掉)
+
+用户首次使用、换机器、或你说不准环境是否就绪时,先跑一次环境体检,再执行任何采集:
+
+- 有工具:调 `opencli_status`(daemon/扩展/适配器数/限流与审批策略)或 `opencli_install`(缺谁补谁:daemon 未跑给 restart 命令,扩展未连给安装指引);
+- 无工具:shell `dsh-opencli-ctl status`;
+- 体检四层:**CLI → daemon → BrowserBridge 扩展 → 登录态**。把缺什么/怎么装/装好后会怎样一次性讲给用户,而不是先跑一条注定失败的命令再报错;
+- daemon 未运行不是死路:扩展装好自动重连无需重启 dsh;daemon 恢复后自愈链会补跑错过的定时任务。
+
 ## 一句话 → 动作(场景路由)
 
 | 用户说 | 你做 |
@@ -100,9 +109,9 @@ site_batch { command: "feed", sites: ["weibo"], args: ["--type","following"] }
 
 **追更配方(按对象类型选命令)**:
 - B 站 UP:**免 id 路线** = `site bilibili feed`(不传 uid 即关注时间线);精查单个 UP = `site bilibili user-videos --uid <id>`;列关注对象 = `site bilibili following`
-- 微博博主(天然增量):`site weibo user-posts --id <id> --start <上次时间> --end <现在>`——start/end 水位线;cookie 短效,提示用户每周重登
+- 微博博主(天然增量):`site weibo user-posts --id <id> --start <YYYY-MM-DD> --end <YYYY-MM-DD>`——start/end 是 Asia/Shanghai 日期(上游 manifest 实证;自由文本时间戳会被拒),水位=上次采集日期与今天;cookie 短效,提示用户每周重登
 - 知乎答主:`site zhihu user-answers --user <人>`(逐个拉;无关注流命令)
-- Twitter:聚合神器 `site twitter device-follow`(@A 和 N 人新帖,免参);列表追更 `site twitter list-tweets --list-id <id>`;关注流 `site twitter timeline --type following`
+- Twitter:聚合神器 `site twitter device-follow`(@A 和 N 人新帖,免参);列表追更 `site twitter list-tweets --listId <id>`;关注流 `site twitter timeline --type following`
 - YouTube 频道:`site youtube channel --id <id>`;订阅列表 `site youtube subscriptions`(再逐个 channel)
 - 变成定时任务:`ctl schedule add --site "<上面任一命令>" --cron "0 9 * * *" --watch "关键词"`——命中即推送;开 `--preflight` 可防登录墙烧重试
 

@@ -8,6 +8,25 @@ English | [简体中文](README.zh.md)
 
 **A dsh plugin: a logged-in-browser data engine.** Drives your everyday browser (Chrome/Edge) through the [OpenCLI](https://github.com/jackwener/OpenCLI) daemon + BrowserBridge extension, providing one-step structured commands for 170 sites, logged-in web primitives, scheduled collection, execution-authenticity verification, push notifications, and replayable run history. dsh's built-in web tools target anonymous retrieval; this plugin covers the account-side half — all data comes from sessions you are already logged into, and all write operations pass a human approval gate.
 
+**After install, one sentence to your agent is the whole onboarding** — no need to read this document first:
+
+> "Every day at 9am, send the Zhihu hot list to my Feishu; push immediately when 'AI' shows up"
+
+The agent will: create a cron schedule → run the first real collection through your logged-in session → wire up Feishu push. From then on it runs daily; changes and keyword hits get pushed, failures are reported honestly. The panel's Automation tab shows the task timeline and full run history.
+
+| Hard numbers | Reproduce right now |
+|---|---|
+| **171 sites / 1,225 commands** (307 write) | `opencli list --format json` full pagination (upstream cli-manifest.json, verified 2026-11-27) |
+| **840 unit/integration tests, all green** | `npm test` at repo root |
+| **Performance baselines**, 5 items (daemon probe median 328ms, adapters page 351ms, event-log tail read, snapshot history read, state serialization) | `node .build-tools/rpc-bench.cjs` at repo root |
+| **0 telemetry · fail-closed write gate** | `grep -ri telemetry src/` hits nothing; approval-gate invariant tests on file (every allow ⟹ read-only intent) |
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/IKEASven69/dsh-opencli/opencli-release/docs/assets/readme/demo-panel.png" width="49%" alt="Panel overview (synthetic-data mockup)">
+  <img src="https://raw.githubusercontent.com/IKEASven69/dsh-opencli/opencli-release/docs/assets/readme/demo-conversation.png" width="49%" alt="Conversation execution cards (synthetic-data mockup)">
+</p>
+<p align="center"><sub>Mockups: interface elements and data are synthetic, not real collections; the panel is the actual rendering inside dsh settings.</sub></p>
+
 - For users: installation and panel walkthrough in [Getting Started](#getting-started); full capability list in [Feature Matrix](#feature-matrix)
 - For agents: SKILL.md ships with the package for in-session discovery; CLI entry point is `dsh-opencli-ctl`
 - For contributors: source, issues, and releases on [GitHub](https://github.com/IKEASven69/dsh-opencli)
