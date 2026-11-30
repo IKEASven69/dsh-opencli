@@ -1,125 +1,121 @@
 <!DOCTYPE html>
 <!-- README 演示图源文件:全部为合成数据(虚构榜单条目),右上角带「演示数据」水印。
      数字口径与 README 一致:171 站 / 1,225 命令(cli-manifest.json 实取)。
+     设计纪律(impeccable 审计版):字阶三档 20/13/11;间距 4px 网格;单一主角=结果卡;
+     语义色仅点状用于状态;话术用户向(引擎/连接/核验,不暴露 daemon/P 值等内部词);
      用本地 http 服务打开,分别截取 #panel 与 #conv 两节生成 PNG。 -->
 <html lang="zh">
 <head>
 <meta charset="utf8">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI","Microsoft YaHei",sans-serif; }
-  body { background:#101114; color:#e8eaed; }
+  body { background:#0f1013; color:#e7e9ec; }
   .wrap { width:880px; padding:0 0 48px; }
-  section { position:relative; background:#1b1d22; border:1px solid #2b2e34; border-radius:16px; margin:28px; overflow:hidden; }
-  .wm { position:absolute; top:14px; right:16px; font-size:11px; color:#62676f; border:1px solid #3a3e45; border-radius:5px; padding:3px 9px; z-index:9; letter-spacing:.5px; }
+  section { position:relative; background:#17191d; border-radius:18px; margin:32px; }
+  .wm { position:absolute; top:16px; right:20px; font-size:11px; color:#585d65; border:1px solid #33373e; border-radius:6px; padding:3px 10px; z-index:9; letter-spacing:1px; }
 
-  /* ── 面板总览 ── */
-  #panel { padding:28px 30px 30px; }
-  .hdr { display:flex; align-items:center; gap:14px; padding-bottom:18px; border-bottom:1px solid #26292f; }
-  .logo { width:48px; height:48px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 6px 20px -6px rgba(0,149,255,.35); }
-  .hdr h2 { font-size:18px; font-weight:600; color:#fff; letter-spacing:.3px; }
-  .hdr p { font-size:12.5px; color:#8b9098; margin-top:4px; }
-  .tabs { display:flex; gap:8px; margin:20px 0 18px; }
-  .tab { font-size:12.5px; padding:7px 16px; border-radius:8px; color:#9aa0a8; background:#212429; }
-  .tab.on { background:#4d6bfe; color:#fff; font-weight:500; }
-  .statusgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
-  .statuscard { background:#212429; border-radius:10px; padding:12px 14px; }
-  .statuscard .lb { font-size:11px; color:#6d737b; margin-bottom:8px; letter-spacing:.5px; }
-  .statuscard .row { display:flex; align-items:center; gap:6px; font-size:12px; color:#c4c9cf; margin-top:5px; }
+  /* ── 面板 ── */
+  #panel { padding:32px; }
+  .hdr { display:flex; align-items:center; gap:16px; }
+  .logo { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.06); }
+  .hdr h2 { font-size:20px; font-weight:600; color:#fff; letter-spacing:.3px; }
+  .hdr p { font-size:13px; color:#9aa0a9; margin-top:6px; line-height:1.6; }
+  .tabs { display:flex; gap:4px; background:#101216; border-radius:10px; padding:4px; width:fit-content; margin:24px 0; }
+  .tab { font-size:13px; padding:8px 18px; border-radius:7px; color:#9aa0a9; }
+  .tab.on { background:#2a2e35; color:#fff; font-weight:600; }
+  .statusline { display:flex; gap:20px; font-size:13px; color:#c3c8ce; padding:14px 18px; background:#1d2025; border-radius:12px; margin-bottom:28px; }
+  .statusline span { display:flex; align-items:center; gap:8px; }
   .dot { width:7px; height:7px; border-radius:50%; background:#34c759; display:inline-block; flex:none; }
-  .banner { display:flex; align-items:center; gap:8px; font-size:12.5px; color:#4ade80; background:rgba(52,199,89,.07); border:1px solid rgba(52,199,89,.22); border-radius:10px; padding:11px 14px; margin-bottom:22px; }
-  .seclb { display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#d5d9de; margin:0 0 10px; }
-  .seclb .hint { font-size:11px; color:#6d737b; }
-  .btn { font-size:12px; background:#4d6bfe; color:#fff; border-radius:8px; padding:8px 18px; font-weight:500; }
-  .cmd { font-family:Consolas,monospace; font-size:13px; background:#101114; border:1px solid #2b2e34; border-radius:10px; padding:11px 14px; color:#e2e5e9; margin-bottom:12px; }
-  .outcard { background:#101114; border:1px solid #2b2e34; border-radius:10px; overflow:hidden; margin-bottom:24px; }
-  .outhead { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid #26292f; font-family:Consolas,monospace; font-size:12px; }
-  .outhead .g { color:#34c759; } .outhead .dim { color:#6d737b; margin-left:auto; }
-  .outlist { padding:6px 0; }
-  .item { display:flex; align-items:baseline; gap:12px; padding:8px 14px; font-size:12.5px; }
-  .item:nth-child(even) { background:#191b1f; }
-  .item .rank { color:#6d737b; font-family:Consolas,monospace; width:18px; flex:none; text-align:right; }
-  .item .title { color:#d7dbe0; flex:1; }
-  .item .heat { color:#8b9098; font-size:11.5px; flex:none; }
-  .quick { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .qrow { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#c4c9cf; background:#212429; border-radius:9px; padding:11px 14px; }
-  .qrow code { color:#7fa0ff; font-family:Consolas,monospace; font-size:11.5px; }
 
-  /* ── 对话卡 ── */
-  #conv { padding:28px 30px 26px; background:#17181c; }
-  .msg.user { margin-left:auto; max-width:78%; background:#2b2f36; color:#e8eaed; font-size:13px; line-height:1.7; border-radius:14px 14px 5px 14px; padding:11px 15px; width:fit-content; }
-  .stamp { font-size:11px; color:#5b6068; margin:8px 0 18px; text-align:right; }
-  .toolcard { border:1px solid #2b2e34; border-radius:12px; background:#1b1d22; padding:14px 16px; margin:0 0 14px; }
-  .head { font-size:12.5px; color:#d7dbe0; padding-bottom:10px; border-bottom:1px solid #26292f; margin-bottom:10px; }
+  .hero { background:#101216; border:1px solid #2e323a; border-radius:14px; padding:24px; }
+  .herolb { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; }
+  .herolb b { font-size:13px; color:#e7e9ec; font-weight:600; }
+  .herolb span { font-size:11px; color:#71767e; }
+  .cmdrow { display:flex; gap:12px; }
+  .cmd { flex:1; font-family:Consolas,monospace; font-size:13px; background:#17191d; border:1px solid #2e323a; border-radius:10px; padding:12px 16px; color:#e7e9ec; }
+  .btn { font-size:13px; background:#4d6bfe; color:#fff; border-radius:10px; padding:0 24px; font-weight:600; display:flex; align-items:center; }
+  .result { margin-top:16px; }
+  .resulthead { display:flex; align-items:baseline; gap:10px; padding:14px 18px 12px; }
+  .resulthead .t { font-family:Consolas,monospace; font-size:13px; color:#e7e9ec; }
+  .resulthead .g { color:#34c759; }
+  .resulthead .v { font-size:11px; color:#71767e; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:14px; padding:11px 18px; font-size:13px; }
+  .row:nth-child(even) { background:#14161a; }
+  .row .rank { color:#71767e; font-family:Consolas,monospace; width:16px; flex:none; text-align:right; }
+  .row .title { color:#d9dde2; flex:1; }
+  .row .heat { color:#9aa0a9; font-size:11px; flex:none; }
+  .quick { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:28px; }
+  .qrow { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#c3c8ce; background:#1d2025; border-radius:10px; padding:13px 16px; }
+  .qrow code { color:#8aa4ff; font-family:Consolas,monospace; font-size:11px; }
+
+  /* ── 对话 ── */
+  #conv { padding:32px; background:#15171b; }
+  .msg.user { margin-left:auto; max-width:76%; background:#2b2f36; color:#e7e9ec; font-size:13px; line-height:1.7; border-radius:16px 16px 6px 16px; padding:12px 16px; width:fit-content; }
+  .stamp { font-size:11px; color:#585d65; margin:10px 0 24px; text-align:right; }
+  .toolcard { border:1px solid #26292f; border-radius:14px; background:#17191d; padding:16px 18px; margin-bottom:16px; }
+  .head { font-size:13px; color:#d9dde2; padding-bottom:12px; border-bottom:1px solid #23262b; margin-bottom:12px; }
   .head .g { color:#34c759; }
-  .fence { font-family:Consolas,monospace; font-size:12px; background:#101114; border-radius:9px; padding:11px 13px; color:#b7bcc3; line-height:1.9; white-space:pre; }
-  .agent { font-size:13px; color:#c8ccd2; line-height:1.9; }
+  .fence { font-family:Consolas,monospace; font-size:12px; background:#101216; border-radius:10px; padding:14px 16px; color:#b7bcc3; line-height:2; white-space:pre; }
+  .agent { font-size:13px; color:#c3c8ce; line-height:1.9; }
   .agent b { color:#fff; }
-  .agent code { color:#7fa0ff; font-family:Consolas,monospace; font-size:12px; }
-  .note { font-size:11px; color:#5b6068; margin-top:16px; line-height:1.6; }
+  .agent code { color:#8aa4ff; font-family:Consolas,monospace; font-size:12px; }
+  .note { font-size:11px; color:#585d65; margin-top:20px; line-height:1.7; }
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <section id="panel">
-  <span class="wm">演 示 数 据</span>
+  <span class="wm">演示数据</span>
   <div class="hdr">
     <div class="logo"><svg viewBox="0 0 64 64" width="46" height="46"><rect width="64" height="64" rx="14" fill="#0a0a0f"/><defs><linearGradient id="o4gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5a0"/><stop offset=".5" stop-color="#00b4d8"/><stop offset="1" stop-color="#7b61ff"/></linearGradient></defs><path fill="#fff" fill-rule="evenodd" transform="translate(14,23) scale(1.5)" d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45"/><path d="M9 10.5 L15.5 15 L9 19.5" fill="none" stroke="url(#o4gl)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="18.5" y="10.5" width="3.6" height="9" rx="1.1" fill="url(#o4gl)"/></svg></div>
     <div>
       <h2>OpenCLI 浏览器代理</h2>
-      <p>驱动你登录态的真实浏览器 · 171 站 / 1,225 命令一步式执行 · 由 OpenCLI daemon 驱动</p>
+      <p>用你已登录的浏览器账号采集网站数据——171 个站点,一句话就能采</p>
     </div>
   </div>
 
   <div class="tabs">
-    <span class="tab on">总览</span><span class="tab">命令</span><span class="tab">自动化</span><span class="tab">安全与设置</span><span class="tab">画布</span>
+    <span class="tab on">总览</span><span class="tab">命令</span><span class="tab">自动化</span><span class="tab">安全</span><span class="tab">画布</span>
   </div>
 
-  <div class="statusgrid">
-    <div class="statuscard">
-      <div class="lb">运行链路</div>
-      <div class="row"><span class="dot"></span>daemon 运行中 <span style="color:#6d737b">v2.0.3</span></div>
-      <div class="row"><span class="dot"></span>BrowserBridge 扩展已连接</div>
-    </div>
-    <div class="statuscard">
-      <div class="lb">登录态巡检</div>
-      <div class="row"><span class="dot"></span>zhihu · bilibili 已登录</div>
-      <div class="row"><span class="dot"></span>github · weibo 已登录</div>
-    </div>
+  <div class="statusline">
+    <span><span class="dot"></span>采集引擎运行中</span>
+    <span><span class="dot"></span>浏览器已连接</span>
+    <span><span class="dot"></span>4 个账号登录正常</span>
   </div>
 
-  <div class="banner">✔ 一切正常 —— 四层自检全过:CLI → daemon → 扩展 → 登录态</div>
-
-  <div class="seclb"><span>▶ 试试看 <span class="btn" style="padding:4px 14px;margin-left:8px">运行</span></span><span class="hint">在对话里直接说,或先在这里跑一条</span></div>
-  <div class="cmd">site zhihu hot</div>
-
-  <div class="outcard">
-    <div class="outhead"><span class="g">✓</span> site zhihu hot — exit 0 <span class="dim">实测有效 P=0.93 · 1.2s</span></div>
-    <div class="outlist">
-      <div class="item"><span class="rank">1</span><span class="title">榜一示例条目</span><span class="heat">984 万热度</span></div>
-      <div class="item"><span class="rank">2</span><span class="title">榜二示例条目</span><span class="heat">502 万热度</span></div>
-      <div class="item"><span class="rank">3</span><span class="title">榜三示例条目</span><span class="heat">331 万热度</span></div>
-      <div class="item"><span class="rank">4</span><span class="title">榜四示例条目</span><span class="heat">277 万热度</span></div>
-      <div class="item"><span class="rank">5</span><span class="title">榜五示例条目</span><span class="heat">198 万热度</span></div>
+  <div class="hero">
+    <div class="herolb"><b>知乎热榜</b><span>现在就试一条</span></div>
+    <div class="cmdrow">
+      <div class="cmd">site zhihu hot</div>
+      <div class="btn">运行</div>
+    </div>
+    <div class="result">
+      <div class="resulthead"><span class="g">✓ 采集成功</span><span class="t">zhihu · 热榜</span><span class="v">内容已核验 · 用时 1.2 秒</span></div>
+      <div class="row"><span class="rank">1</span><span class="title">榜一示例条目</span><span class="heat">984 万热度</span></div>
+      <div class="row"><span class="rank">2</span><span class="title">榜二示例条目</span><span class="heat">502 万热度</span></div>
+      <div class="row"><span class="rank">3</span><span class="title">榜三示例条目</span><span class="heat">331 万热度</span></div>
+      <div class="row"><span class="rank">4</span><span class="title">榜四示例条目</span><span class="heat">277 万热度</span></div>
+      <div class="row"><span class="rank">5</span><span class="title">榜五示例条目</span><span class="heat">198 万热度</span></div>
     </div>
   </div>
 
-  <div class="seclb"><span>⚡ 实用快捷</span><span class="hint">点击 → 填入输入框;Ctrl+Enter 直接跑</span></div>
   <div class="quick">
-    <div class="qrow"><span>知乎热榜</span><code>site zhihu hot</code></div>
     <div class="qrow"><span>GitHub 通知</span><code>site github notifications</code></div>
     <div class="qrow"><span>B 站搜索</span><code>site bilibili search</code></div>
-    <div class="qrow"><span>三站热榜</span><code>site_batch hot</code></div>
+    <div class="qrow"><span>微博关注流</span><code>site weibo feed</code></div>
+    <div class="qrow"><span>三站热榜一次采</span><code>site_batch hot</code></div>
   </div>
 </section>
 
 <section id="conv">
-  <span class="wm">演 示 数 据</span>
+  <span class="wm">演示数据</span>
   <div class="msg user">每天早 9 点把知乎热榜发到我飞书,有"AI"关键词立刻推</div>
   <div class="stamp">14:02</div>
 
   <div class="toolcard">
-    <div class="head">▣ site · zhihu · hot — <span class="g">✓ exit 0</span> ·(实测有效 P=0.93)</div>
+    <div class="head">▣ 知乎热榜 — <span class="g">✓ 采集成功</span> · 内容已核验</div>
     <div class="fence">$ site zhihu hot
 
 1  榜一示例条目        984 万热度
@@ -127,16 +123,16 @@
   </div>
 
   <div class="toolcard">
-    <div class="head">▣ site_batch · hot × 3 站 — <span class="g">✓ 3/3 站成功</span></div>
-    <div class="fence">| 站点     | 状态   | P    |
-| zhihu    | ✓ 有效 | 0.93 |
-| bilibili | ✓ 有效 | 0.91 |
-| juejin   | ✓ 有效 | 0.95 |</div>
+    <div class="head">▣ 三个站一起采 — <span class="g">✓ 全部成功</span></div>
+    <div class="fence">站点      状态      可信度
+zhihu     ✓ 有效    0.93
+bilibili  ✓ 有效    0.91
+juejin    ✓ 有效    0.95</div>
   </div>
 
   <div class="agent">
-    <b>已建好定时任务:</b><code>site zhihu hot</code> · cron <code>0 9 * * *</code> · watch <code>AI</code> · 推送飞书。<br>
-    明早 9 点起自动执行;变化与关键词命中都会推给你,失败会如实说明原因。
+    <b>定时任务已建好:</b>每天早 9 点自动采集知乎热榜,推送到你的飞书;<br>
+    内容里出现「AI」会立刻加推一条。采集失败会如实告诉你原因。
   </div>
   <div class="note">示意图:界面元素与数据均为合成,非真实采集;面板为 dsh 设置内实际渲染形态。</div>
 </section>
