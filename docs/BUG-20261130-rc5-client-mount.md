@@ -41,10 +41,20 @@
 5. `syncInspectManifest(providers:[])` 返回 ok/value:null——该接口只是 inspect 通道,不承载挂载清单。
 6. 排查副作用:模型供应商为因果验证删除过两轮,zai-coding-cn 已恢复(minimax-cn 未恢复,其 Token Plan 本就 429);宿主 3099 现运行 12-01 干净 boot(PID 见进程表),token 已更换。
 
-## 当前最有价值的两条路径
+## 突破(2026-12-01 深夜):机制定性——按需挂载,非自动挂载
 
-- **路径 A(协议侧)**:CDP WS 帧捕获 client-connection 协议,直接观测 start 指令是否下发/被谁拒绝。需要 REA/CDP 通道接管 IAB 或用户 Chrome 的调试端口。
-- **路径 B(代码侧,下轮首选)**:通读 app 核心 Vite 包(`assets/index-*.js`,压缩态)中 vendored cordis loader 的 EntryTree.import 触发条件——什么状态下 boot.entries 里的模块会被 import、什么状态被静默跳过。已探明:`window.__ModuleLoader__` 只是门面对象({mode,pendingQueue,load,create},load=`registration=>this.register(registration)`,真实 ModuleSystem 实例在闭包内);`@deepseek-ai/cordis/lib/index.js` 含 32 处 internal 引用但无 EntryTree 字样——EntryTree 在 app 核心 chunk,不在 cordis 包。
+决定性观测序列(全新页面,装上第二个三方插件 dsh-desktop-sidecar 后):
+1. 页面加载后静置 8/30/60/100 秒:o4 恒 0——**挂载不由时间/重试驱动**;
+2. 打开 设置 → 点「浏览器代理」:**3 秒内 o4=82、面板完整渲染并稳定**(截图存档:鲸标头/五 tab/daemon v2.0.3/站点 178/扩展已连接);
+3. 结论:**client half 的 run 是「访问到对应 UI 表面时按需创建」的**(runner 的 resolveRequestRun/settleUserRun 族即此用途),页面加载本身不触发;
+4. 由此重述全部历史观察:11-25 的成功=走查时访问了设置分区(按需挂载成功);11-30 的「空面板」=访问触发的挂载**当次失败**(时灵时不灵的竞态,成因未定);后续所有「刷新后 o4=0」的检查全部是在未访问设置分区的页面上做的——**那些本就不该挂载,不是回归**。
+5. 真正待修的只剩:访问触发的挂载为何偶尔失败(11-30 型空分区)。候选:daemon/服务冷态竞态、run 请求竞态;复现路径=访问分区时监控 run 请求成败。
+
+## 修正后的行动清单
+
+1. ~~修挂载回归~~ → 降级为「挂载竞态偶发失败」小项:访问分区时抓 run 请求的请求/响应,失败时给出明确重试入口;
+2. **UIUX 五 tab 实改解锁**:面板当前可按需挂载,impeccable 版设计语言(mockup)可以逐 tab 移植进 client.ts;
+3. 面板文案顺带改口径:header 副题「170+ 站 / 200+ 命令」→「171 站 / 1,225 命令(manifest 口径)」。
 
 ## 追加探针记录(2026-12-01 深夜)
 
