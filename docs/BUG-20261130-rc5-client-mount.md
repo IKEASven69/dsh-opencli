@@ -44,7 +44,11 @@
 ## 当前最有价值的两条路径
 
 - **路径 A(协议侧)**:CDP WS 帧捕获 client-connection 协议,直接观测 start 指令是否下发/被谁拒绝。需要 REA/CDP 通道接管 IAB 或用户 Chrome 的调试端口。
-- **路径 B(代码侧)**:通读 fill 树中 vendored cordis loader(`@deepseek-ai/cordis` 客户端半)的 EntryTree.import 触发条件——什么状态下 entries 数组里的模块会被 import,什么状态下被静默跳过。纯读码,零环境依赖,下轮首选。
+- **路径 B(代码侧,下轮首选)**:通读 app 核心 Vite 包(`assets/index-*.js`,压缩态)中 vendored cordis loader 的 EntryTree.import 触发条件——什么状态下 boot.entries 里的模块会被 import、什么状态被静默跳过。已探明:`window.__ModuleLoader__` 只是门面对象({mode,pendingQueue,load,create},load=`registration=>this.register(registration)`,真实 ModuleSystem 实例在闭包内);`@deepseek-ai/cordis/lib/index.js` 含 32 处 internal 引用但无 EntryTree 字样——EntryTree 在 app 核心 chunk,不在 cordis 包。
+
+## 追加探针记录(2026-12-01 深夜)
+
+- `window.__ModuleLoader__.load` 源码:`registration=>{this.register(registration)}`;原型链无方法;构造器为 Object——门面即全部公开面。
 
 ## 期间可用性
 
