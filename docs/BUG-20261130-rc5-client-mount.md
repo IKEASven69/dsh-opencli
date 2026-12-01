@@ -32,7 +32,22 @@
 3. 时间偏置实验:让新 tab 保持打开过夜再查(若数小时后突然挂载 → 服务端慢态传播);或宿主 boot 后立即 vs 30 分钟后的新鲜加载对比。
 4. 上游对照:rc.5 干净 profile(cloud-smoke 类)装 0.2.0 tgz 看首加载是否挂载——区分「我们特定」vs「rc.5 通用回归」(若通用,宿主侧 bug,去上游提)。
 
+## 追记(2026-12-01,第二轮排查:再灭四假设)
+
+1. **多连接竞争论:灭**。关闭全部 3099 标签页(5 个,含僵尸)后只开一个全新连接 → 仍不挂载。
+2. **首连接论:灭**。干净宿主重启(零浏览器标签状态下 boot)后,首个也是唯一连接 → 仍不挂载(o4=0,opencli RPC=0)。
+3. **宿主全局包变更论:灭**。全局 dsh(0.2.2-rc.5)package.json/lib/nested node_modules mtime 全部停在 2026-11-22/23,早于 11-25 的成功加载。
+4. **工厂体损坏论:灭(双重反证)**。loader 的重复注册检查报「duplicate factory registration for "@cold777/dsh-opencli"(bundle executed twice without invalidate?)」——工厂在页面启动时就已注册成功;window 上无任何 invalidate/import 入口暴露(全量扫描),物化触发器完全内闭于 vendored cordis loader + client-connection 协议。
+5. `syncInspectManifest(providers:[])` 返回 ok/value:null——该接口只是 inspect 通道,不承载挂载清单。
+6. 排查副作用:模型供应商为因果验证删除过两轮,zai-coding-cn 已恢复(minimax-cn 未恢复,其 Token Plan 本就 429);宿主 3099 现运行 12-01 干净 boot(PID 见进程表),token 已更换。
+
+## 当前最有价值的两条路径
+
+- **路径 A(协议侧)**:CDP WS 帧捕获 client-connection 协议,直接观测 start 指令是否下发/被谁拒绝。需要 REA/CDP 通道接管 IAB 或用户 Chrome 的调试端口。
+- **路径 B(代码侧)**:通读 fill 树中 vendored cordis loader(`@deepseek-ai/cordis` 客户端半)的 EntryTree.import 触发条件——什么状态下 entries 数组里的模块会被 import,什么状态下被静默跳过。纯读码,零环境依赖,下轮首选。
+
 ## 期间可用性
 
-- 老标签页(11-25 加载)面板完整可用,但**不可刷新**——刷新即失。
-- 0.2.1 面板 UIUX 审计可在此僵尸 tab 上进行(不刷新),与本 bug 互不阻塞。
+- ~~老标签页(11-25 加载)面板完整可用~~ 已于 12-01 实验中关闭(多连接论验证代价;后续全部干净连接均失败,该僵尸态不可再生)。
+- 工具面不受影响:site/opencli_* 工具、dsh-opencli-ctl、RPC 层全部正常(服务端健康);受损的只是 rc.5 上**网页面板的可见性**。
+- 0.2.1 面板 UIUX 审计改为:在 rc.1/web profile(3080,修复其宿主 shell 链后)或上游干净环境进行。
