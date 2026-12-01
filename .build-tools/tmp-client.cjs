@@ -582,7 +582,7 @@ var RELEASES_URL = "https://github.com/IKEASven69/dsh-opencli/releases";
 var STR = {
   zh: {
     title: "OpenCLI \u6D4F\u89C8\u5668\u4EE3\u7406",
-    desc: "\u9A71\u52A8\u4F60\u767B\u5F55\u6001\u7684\u771F\u5B9E\u6D4F\u89C8\u5668 \xB7 170+ \u7AD9 / 200+ \u547D\u4EE4\u4E00\u6B65\u5F0F\u6267\u884C \xB7 \u7531 OpenCLI daemon \u9A71\u52A8",
+    desc: "\u7528\u4F60\u5DF2\u767B\u5F55\u7684\u6D4F\u89C8\u5668\u8D26\u53F7\u91C7\u96C6\u7F51\u7AD9\u6570\u636E \xB7 171 \u7AD9 / 1,225 \u547D\u4EE4(cli-manifest \u5B9E\u53D6)",
     tabOverview: "\u603B\u89C8",
     tabCommands: "\u547D\u4EE4",
     tabAuto: "\u81EA\u52A8\u5316",
@@ -934,7 +934,7 @@ var STR = {
   },
   en: {
     title: "OpenCLI Browser Proxy",
-    desc: "Drive your logged-in real browser \xB7 170+ sites / 200+ commands one-shot \xB7 powered by the OpenCLI daemon",
+    desc: "Collect web data with your logged-in browser account \xB7 171 sites / 1,225 commands (manifest-verified)",
     tabOverview: "Overview",
     tabCommands: "Commands",
     tabAuto: "Automation",
@@ -4866,38 +4866,83 @@ ${hh.issues.map((x) => `\xB7 ${x}`).join("\n")}`);
       className: "o4arr"
     }, t2("detail"), ic("chev-d", true))),
     // CLI 共存卡(0.1.6 C2,#2761):status.coexist 只在 major 不一致或近 7 天有 daemon 翻转时
-    // 才由宿主携带(零噪音)——建议只复制不执行(升级/退出是你的显式决策,与自检升级卡同纪律)
+    // 才由宿主携带(零噪音)——建议只复制不执行(升级/退出是你的显式决策,与自检升级卡同纪律)。
+    // 0.2.1 排版重做(impeccable 口径):建议行成列表、钉定命令独立深底代码卡、按钮右对齐
     status?.coexist !== void 0 ? (0, import_react.createElement)("div", {
       className: "o4-card",
       style: {
         borderColor: "rgba(255,171,64,.4)",
-        marginBottom: "10px"
+        marginBottom: "12px",
+        padding: "16px 18px"
       }
     }, (0, import_react.createElement)("div", {
-      className: "o4-h3"
-    }, ic("alert", true), t2("coT")), (0, import_react.createElement)("div", {
-      className: "o4-sub"
-    }, status.coexist.cliMajor !== null && status.coexist.daemonMajor !== null && status.coexist.cliMajor !== status.coexist.daemonMajor ? t2("coDescF")(status.coexist.cliMajor, status.coexist.daemonMajor, status.coexist.flips7d) : t2("coDescFlipF")(status.coexist.flips7d)), (0, import_react.createElement)("div", {
-      className: "o4-qrow",
+      className: "o4-h3",
       style: {
-        marginTop: "6px"
+        marginBottom: "10px"
       }
-    }, "\xB7 ", t2("coA1")), (0, import_react.createElement)("div", {
-      className: "o4-qrow"
-    }, "\xB7 ", t2("coA2")), (0, import_react.createElement)("div", {
+    }, ic("alert", true), t2("coT")), (0, import_react.createElement)("div", {
+      className: "o4-sub",
+      style: {
+        margin: "0 0 14px",
+        lineHeight: 1.75,
+        fontSize: "13px"
+      }
+    }, status.coexist.cliMajor !== null && status.coexist.daemonMajor !== null && status.coexist.cliMajor !== status.coexist.daemonMajor ? t2("coDescF")(status.coexist.cliMajor, status.coexist.daemonMajor, status.coexist.flips7d) : t2("coDescFlipF")(status.coexist.flips7d)), (0, import_react.createElement)("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "10px",
+        margin: "0 0 14px"
+      }
+    }, ...[
+      t2("coA1"),
+      t2("coA2")
+    ].map((line) => (0, import_react.createElement)("div", {
+      style: {
+        display: "flex",
+        gap: "10px",
+        alignItems: "baseline",
+        fontSize: "13px",
+        lineHeight: 1.7,
+        color: "var(--c-fg)"
+      }
+    }, (0, import_react.createElement)("span", {
+      style: {
+        color: "#FF9F0A",
+        flex: "none",
+        fontWeight: 600
+      }
+    }, "\xB7"), (0, import_react.createElement)("span", null, line)))), (0, import_react.createElement)("div", {
+      style: {
+        background: "#101114",
+        border: "1px solid #2e323a",
+        borderRadius: "10px",
+        padding: "12px 14px",
+        marginBottom: "14px"
+      }
+    }, (0, import_react.createElement)("div", {
       style: {
         fontFamily: "ui-monospace,Consolas,monospace",
-        fontSize: "10.5px",
-        color: "#79B7FF",
-        margin: "4px 0 6px",
+        fontSize: "12px",
+        color: "#8aa4ff",
+        lineHeight: 1.8,
         wordBreak: "break-all"
       }
-    }, `setx DSH_OPENCLI_BIN "${status.coexist.binPath}"`), (0, import_react.createElement)("button", {
+    }, `setx DSH_OPENCLI_BIN "${status.coexist.binPath}"`)), (0, import_react.createElement)("div", {
+      style: {
+        display: "flex",
+        justifyContent: "flex-end"
+      }
+    }, (0, import_react.createElement)("button", {
       className: "o4-btn ghost sm",
+      style: {
+        padding: "7px 16px",
+        borderRadius: "9px"
+      },
       onClick: () => {
         void copyText(`setx DSH_OPENCLI_BIN "${status.coexist.binPath}"`).then((ok) => showToast(ok ? t2("copied") : t2("errReq"), ok));
       }
-    }, t2("coCopy"))) : null,
+    }, t2("coCopy")))) : null,
     // 内容
     loading ? loadingBlock() : tab === "ov" ? renderOverview() : tab === "cmd" ? renderCommands() : tab === "auto" ? renderAutomation() : tab === "cv" ? (0, import_react.createElement)(CanvasPanel, {
       lang

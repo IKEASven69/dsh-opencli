@@ -42,7 +42,7 @@ type Lang = 'zh' | 'en'
 const STR = {
   zh: {
     title: 'OpenCLI 浏览器代理',
-    desc: '驱动你登录态的真实浏览器 · 170+ 站 / 200+ 命令一步式执行 · 由 OpenCLI daemon 驱动',
+    desc: '用你已登录的浏览器账号采集网站数据 · 171 站 / 1,225 命令(cli-manifest 实取)',
     tabOverview: '总览', tabCommands: '命令', tabAuto: '自动化', tabSec: '安全与设置', tabCanvas: '画布',
     daemonRunning: '运行中', daemonDown: '未运行', daemonStale: '失联', bridgeOn: '已连接', bridgeOff: '未连接',
     recheck: '重新巡检', checking: '巡检中…', diagAll: '一切正常', detail: '详情',
@@ -164,7 +164,7 @@ const STR = {
   },
   en: {
     title: 'OpenCLI Browser Proxy',
-    desc: 'Drive your logged-in real browser · 170+ sites / 200+ commands one-shot · powered by the OpenCLI daemon',
+    desc: 'Collect web data with your logged-in browser account · 171 sites / 1,225 commands (manifest-verified)',
     tabOverview: 'Overview', tabCommands: 'Commands', tabAuto: 'Automation', tabSec: 'Security', tabCanvas: 'Canvas',
     daemonRunning: 'running', daemonDown: 'not running', daemonStale: 'stale', bridgeOn: 'connected', bridgeOff: 'not connected',
     recheck: 'Re-check', checking: 'checking…', diagAll: 'All good', detail: 'detail',
@@ -1991,17 +1991,22 @@ function SelfCheckCard(props: { sc: SelfCheckResult4; lang: Lang }): ReturnType<
         createElement('span', { className: 'o4arr' }, t2('detail'), ic('chev-d', true)),
       ),
       // CLI 共存卡(0.1.6 C2,#2761):status.coexist 只在 major 不一致或近 7 天有 daemon 翻转时
-      // 才由宿主携带(零噪音)——建议只复制不执行(升级/退出是你的显式决策,与自检升级卡同纪律)
-      status?.coexist !== undefined ? createElement('div', { className: 'o4-card', style: { borderColor: 'rgba(255,171,64,.4)', marginBottom: '10px' } },
-        createElement('div', { className: 'o4-h3' }, ic('alert', true), t2('coT')),
-        createElement('div', { className: 'o4-sub' },
+      // 才由宿主携带(零噪音)——建议只复制不执行(升级/退出是你的显式决策,与自检升级卡同纪律)。
+      // 0.2.1 排版重做(impeccable 口径):建议行成列表、钉定命令独立深底代码卡、按钮右对齐
+      status?.coexist !== undefined ? createElement('div', { className: 'o4-card', style: { borderColor: 'rgba(255,171,64,.4)', marginBottom: '12px', padding: '16px 18px' } },
+        createElement('div', { className: 'o4-h3', style: { marginBottom: '10px' } }, ic('alert', true), t2('coT')),
+        createElement('div', { className: 'o4-sub', style: { margin: '0 0 14px', lineHeight: 1.75, fontSize: '13px' } },
           status.coexist.cliMajor !== null && status.coexist.daemonMajor !== null && status.coexist.cliMajor !== status.coexist.daemonMajor
             ? (t2('coDescF') as unknown as (c: number, d: number, n: number) => string)(status.coexist.cliMajor, status.coexist.daemonMajor, status.coexist.flips7d)
             : (t2('coDescFlipF') as unknown as (n: number) => string)(status.coexist.flips7d)),
-        createElement('div', { className: 'o4-qrow', style: { marginTop: '6px' } }, '· ', t2('coA1')),
-        createElement('div', { className: 'o4-qrow' }, '· ', t2('coA2')),
-        createElement('div', { style: { fontFamily: 'ui-monospace,Consolas,monospace', fontSize: '10.5px', color: '#79B7FF', margin: '4px 0 6px', wordBreak: 'break-all' } }, `setx DSH_OPENCLI_BIN "${status.coexist.binPath}"`),
-        createElement('button', { className: 'o4-btn ghost sm', onClick: () => { void copyText(`setx DSH_OPENCLI_BIN "${status!.coexist!.binPath}"`).then((ok) => showToast(ok ? t2('copied') : t2('errReq'), ok)) } }, t2('coCopy')),
+        createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', margin: '0 0 14px' } },
+          ...[t2('coA1'), t2('coA2')].map((line) => createElement('div', { style: { display: 'flex', gap: '10px', alignItems: 'baseline', fontSize: '13px', lineHeight: 1.7, color: 'var(--c-fg)' } },
+            createElement('span', { style: { color: '#FF9F0A', flex: 'none', fontWeight: 600 } }, '·'),
+            createElement('span', null, line)))),
+        createElement('div', { style: { background: '#101114', border: '1px solid #2e323a', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px' } },
+          createElement('div', { style: { fontFamily: 'ui-monospace,Consolas,monospace', fontSize: '12px', color: '#8aa4ff', lineHeight: 1.8, wordBreak: 'break-all' } }, `setx DSH_OPENCLI_BIN "${status.coexist.binPath}"`)),
+        createElement('div', { style: { display: 'flex', justifyContent: 'flex-end' } },
+          createElement('button', { className: 'o4-btn ghost sm', style: { padding: '7px 16px', borderRadius: '9px' }, onClick: () => { void copyText(`setx DSH_OPENCLI_BIN "${status!.coexist!.binPath}"`).then((ok) => showToast(ok ? t2('copied') : t2('errReq'), ok)) } }, t2('coCopy'))),
       ) : null,
       // 内容
       loading
