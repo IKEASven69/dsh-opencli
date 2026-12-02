@@ -84,3 +84,20 @@
 ## 六、风险
 
 - 爆发点窗口:官方已实验性入场 IM 机器人;workbench 类消费者可能自己长采集能力——**采集语义层+真实性判定是我们的深护城河,但组合配方要尽快占位**(P0 本周)。
+
+## 七、0.2.3 适配评估(12 月生存项,alpha.1/.2 11-22、alpha.3 11-28,release 全文实取)
+
+我们的接缝清单 × 官方变更 × 验证动作:
+
+| 我们用的接缝 | 0.2.3 变更 | 风险 | 验证动作 |
+|---|---|---|---|
+| 工具注册(tools 服务,site/opencli_*/canvas_*/so_* 全族) | **Breaking:执行器改可组合 Native/PTC 注册表** | 注册调用形态不兼容 → 工具全灭 | spare profile 装 0.2.3-alpha.3 → 启动看注册报错 → 对新接口迁移 |
+| client 声明(dsh.client.inject=client-runtime/client-ui-slots) | **Breaking:ui-slots/ui-primitives/ui-dockkit 改为插件包 + Web React 19 + JS/CSS 隔离** | inject 解析目标改名/搬家 → 面板不挂载 | 同上环境:面板按需挂载 + 五 tab 渲染回归(#310 修复后当前全绿基线) |
+| 面板 DOM/选择器(o4-* 类名体系) | Web 插件 JS/CSS 隔离 | o4 样式隔离后失效/选择器漂移 | 五 tab 视觉回归截图对比 |
+| settings.plugins.tab/settings.section 槽位 | UI 层改造 | 槽位契约变更 → 插件页 tab 消失 | 同环境验证插件页直达 |
+| ctx.jobs / ctx.mcpResources / webServer(/opencli/health)/ user-approval(守卫式可选探测) | 未列入 breaking 清单 | 低;守卫式设计本就容错 | 启动日志确认四 seam 探测结果 |
+| 侧栏鉴权(面板同源 fetch) | **0.2.3 侧栏鉴权变更**(ego-browser v0.15.3 专门修;#115 侧栏空白) | 面板 fetch 被新鉴权拒 | 面板 RPC 全调用回归(status/schedule-list/events-get/audit-list) |
+
+**机会(适配时顺带)**:#3 自动化任务观测数据接口——定时采集/watch 的快照与 diff 可挂进官方任务时间线(爆发点 6 官方挂载点);#9 SQLite 事件查询可借力证据留存。
+
+**执行**:0.2.3 出 rc/stable 当周做;spare profile 四链路回归(boot→工具注册→面板挂载→RPC 全通)半天;阻塞项逐个迁移。alpha 阶段不动(等接口面冻结)。
