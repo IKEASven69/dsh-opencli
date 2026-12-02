@@ -67,6 +67,7 @@ const STR = {
     billT: '效率账单', billLine: (n: number, m: number, t: string) => `${n} 个定时任务 · 累计成功采集 ${m} 次 · 按人工逐一刷新约 3 分钟/次估算,已为你省下约 ${t}(估算口径)`, billFail: (n: number) => `失败 ${n} 次(失败行可查原因)`, billStuck: (n: number) => `${n} 个任务连败中(建议检查登录态或暂停)`,
     sweepT: '一键巡圈', sweepSub: '采一轮默认社媒面(B站/微博/知乎/小红书/V2EX/掘金:热榜+关注流,8 条只读命令,已避开已知坏点)——同域串行跨域并行,结果就地成简报,可复制给 agent 做交叉热点分析或沉淀进知识库', sweepGo: '🔍 一键巡圈', sweepRunning: '巡圈中', sweepStop: '停止', sweepDone: (ok: number, n: number) => `巡圈完成:${ok}/${n} 站成功`,
     followT: '追更(关注流配方)', followSub: '一键填入下方创建表单——变化检测自动 diff:新增/消失/位移即推送;watch 关键词与可见性可在表单再调', followBili: 'B站关注流(免 id)', followWeibo: '微博关注流', followTwitter: 'Twitter 设备关注流',
+    acctT: '我的账号数据(创作者早报)', acctSub: '一键填入创建表单——每天早上自动采你的创作者后台,增量经快照 diff 汇进每日早报', acctXhs: '小红书 · 创作数据总览', acctXhsSum: '小红书 · 近期笔记汇总', acctBili: 'B站 · 我的账号', acctToutiao: '头条 · 后台文章数据',
     cronBad: 'cron 格式不对(5 段:分 时 日 月 周)', cronNext: '下次执行:',
     run: '运行', running: '跑这', copy: '复制', rerun: '重跑', copied: '已复制',
     hintT: '你是不是想用这些?点击直接跑:',
@@ -189,6 +190,7 @@ const STR = {
     billT: 'Efficiency ledger', billLine: (n: number, m: number, t: string) => `${n} schedules · ${m} successful collections so far · at ~3 min per manual sweep, that is roughly ${t} of your time saved (estimate)`, billFail: (n: number) => `${n} failures (see failure rows for causes)`, billStuck: (n: number) => `${n} task(s) on a losing streak (check login or pause)`,
     sweepT: 'One-tap sweep', sweepSub: 'Collect the default social surface (Bilibili/Weibo/Zhihu/XHS/V2EX/Juejin: hot lists + follow feeds, 8 read-only commands, known broken spots avoided) — same-site serial, cross-site parallel; results render in place, copy for agent-level analysis or sink into the knowledge base', sweepGo: '🔍 Sweep now', sweepRunning: 'Sweeping', sweepStop: 'Stop', sweepDone: (ok: number, n: number) => `Sweep done: ${ok}/${n} sites ok`,
     followT: 'Follow recipes', followSub: 'One click fills the create form below — change detection diffs each run: additions/removals/moves push automatically; watch keywords and visibility adjustable in the form', followBili: 'Bilibili following feed (no id needed)', followWeibo: 'Weibo following feed', followTwitter: 'Twitter device-follow stream',
+    acctT: 'My account data (creator morning report)', acctSub: 'One click fills the create form — your creator dashboards get collected every morning; increments flow into the daily digest via snapshot diff', acctXhs: 'Xiaohongshu · creator overview', acctXhsSum: 'Xiaohongshu · recent notes summary', acctBili: 'Bilibili · my account', acctToutiao: 'Toutiao · backend articles',
     cronBad: 'Bad cron (5 fields: min hour dom mon dow)', cronNext: 'Next run:',
     run: 'Run', running: 'Run', copy: 'Copy', rerun: 'Re-run', copied: 'Copied',
     hintT: 'Did you mean? Click to run:',
@@ -762,6 +764,11 @@ function Panel(): ReturnType<typeof createElement> {
   const [cdp, setCdp] = useState<{ found: boolean; endpoint: string | null; hint?: string } | null>(null)
   const [accOpen, setAccOpen] = useState<string | null>(null)
   const [toastQ, setToastQ] = useState(0)
+  // 0.2.1 #310 修复:hooks 必须无条件顶层调用——noteId/sweepCancelRef 此前分别
+  // 藏在 renderAutomation 的 map 回调与 renderCommands 体内,tab 切换时调用次数
+  // 变化 → React #310 → slot entry crashed → 整个面板空白(真机 console.error 实抓)
+  const [noteId, setNoteId] = useState<string | null>(null)
+  const sweepCancelRef = useRef(false)
 
   const t2 = (k: keyof typeof STR.zh): string => (STR[lang][k] ?? STR.zh[k]) as string
 
@@ -1482,7 +1489,6 @@ function Panel(): ReturnType<typeof createElement> {
   // 0.2.0 C-H1+PF5:巡圈 2 泳道并行(同域必须串行:bilibili×2 在泳道 1、weibo×2 在泳道 2,
   // 跨域并行;governor maxConcurrency=2 约束下收益上限 ~2×);行按清单顺序先挂占位(ok=null
   // =跑中),完成就地回填;运行中按钮变「停止」,再点置取消标志——在途条完成即止,已完成部分保留
-  const sweepCancelRef = useRef(false)
   const runSweep = async (): Promise<void> => {
     if (sweep.busy) { sweepCancelRef.current = true; return }
     sweepCancelRef.current = false
@@ -1588,6 +1594,27 @@ function Panel(): ReturnType<typeof createElement> {
             )),
         ),
       ),
+      // 账号数据早报(0.2.1 P0,12月爆发点1:内容变现浪潮的数据回流半边)——创作者后台
+      // 零参命令面板化(manifest 实取:xiaohongshu creator-stats/creator-notes-summary、
+      // bilibili me、toutiao articles 均无必填参数;bilibili creator-stats 需 bvid*、
+      // douyin stats 需作品 id,保持 SKILL.md agent 配方路径,不对产品 UI 猜参数)。
+      // cron 每日一次早间,增量经快照 diff 自动汇进每日 digest 聚合早报
+      createElement('div', { className: 'o4-card', style: { marginBottom: '10px' } },
+        createElement('div', { className: 'o4-h3' },
+          createElement('span', { className: 'o4-miniico' }, ic('alert', true)), t2('acctT')),
+        createElement('div', { className: 'o4-sub' }, t2('acctSub')),
+        createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' } },
+          ...([
+            [t2('acctXhs'), 'site xiaohongshu creator-stats'],
+            [t2('acctXhsSum'), 'site xiaohongshu creator-notes-summary'],
+            [t2('acctBili'), 'site bilibili me'],
+            [t2('acctToutiao'), 'site toutiao articles'],
+          ] as Array<[string, string]>).map(([label, cmd]) =>
+            createElement('div', { key: cmd, className: 'o4-qrow', role: 'button', tabIndex: 0, onKeyDown: keyActivate, onClick: () => { setSchedSite(cmd); setSchedCron('0 9 * * *'); showToast(t2('acctSub'), true) } },
+              label, createElement('span', { className: 'mono' }, cmd), createElement('span', { className: 'o4arr', style: { color: '#5F6873', display: 'flex' } }, ic('chev-r', true)),
+            )),
+        ),
+      ),
       createElement('div', { className: 'o4-card' },
         createElement('div', { className: 'o4-h3' },
           createElement('span', { className: 'o4-miniico' }, ic('clock', true)), t2('autoT'),
@@ -1689,8 +1716,6 @@ function Panel(): ReturnType<typeof createElement> {
                   if (s.failRunStreak !== undefined) streak = s.failRunStreak
                   else { streak = 0; for (const r of hist) { if (r.ok === true) break; if (r.skip === true) continue; streak += 1 } }
                   // 0.2.0 D-M13:任务行诊断注记展开开关(徽章可点,注记行内可见——title 悬停触屏/键盘不可见)
-  const [noteId, setNoteId] = useState<string | null>(null)
-  return streak >= 2 ? createElement('span', { className: 'o4-bdg w', title: t2('failStreakTip'), style: { cursor: 'pointer' }, onClick: () => setNoteId(noteId === s.id ? null : s.id) }, `✗ ${t2('failStreak')} ${streak}`) : null
                 })(),
                 (() => {
                   const siteName = s.site.replace(/^\s*site\s+/i, '').trim().split(/\s+/)[0] ?? ''

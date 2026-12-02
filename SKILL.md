@@ -115,6 +115,15 @@ site_batch { command: "feed", sites: ["weibo"], args: ["--type","following"] }
 - YouTube 频道:`site youtube channel --id <id>`;订阅列表 `site youtube subscriptions`(再逐个 channel)
 - 变成定时任务:`ctl schedule add --site "<上面任一命令>" --cron "0 9 * * *" --watch "关键词"`——命中即推送;开 `--preflight` 可防登录墙烧重试
 
+**账号数据早报(创作者数据回流——内容创作者的自查配方)**:
+- 小红书(最全创作者面,manifest 实取):`site xiaohongshu creator-stats`(总览:观看/点赞/收藏/评论/分享/涨粉+每日趋势)、`site xiaohongshu creator-notes-summary`(近期笔记批量汇总)、单篇深查 `site xiaohongshu creator-note-detail`(观看来源/观众画像/趋势);账号面 `site xiaohongshu creator-profile`(粉丝/获赞/成长等级)
+- B 站:`site bilibili me`(我的账号信息);单篇创作指标 `site bilibili creator-stats --bvid <稿件>`(必填 bvid,无零参总览)
+- 抖音:作品列表 `site douyin videos`;单篇深层指标 `site douyin stats`(需作品 id)
+- 头条:`site toutiao articles`(后台文章列表及数据)
+- 公开侧自查:知乎 `site zhihu user`(粉丝/获赞)、微博 `site weibo me`、YouTube `site youtube channel --id <id>`
+- **拼成早报**:各平台建同晨 cron(如 `0 9 * * *`)的多条任务 → 每日 digest 自动聚合成一张早报推到已配通道(已有能力,无需额外配置);数字骤降/骤增的条目,用单篇深查命令下钻找原因
+- 登录要求:各创作中心(小红书/B站/抖音/头条)需对应账号登录;数据是创作者后台而非公开页——agent 首次执行前提醒用户确认已登录对应创作中心
+
 **工作流组合**:巡圈简报 → 用户挑出有价值条目 → `kb_note` 沉淀知识库 / `site <站> <命令>` 深读单条 → 判断台账。采集是手,知识库是仓库,判断是资产——三件套闭环无需离开 dsh 会话。
 
 ## 现场创作适配器(网站没被覆盖时)

@@ -691,6 +691,12 @@ var STR = {
     followBili: "B\u7AD9\u5173\u6CE8\u6D41(\u514D id)",
     followWeibo: "\u5FAE\u535A\u5173\u6CE8\u6D41",
     followTwitter: "Twitter \u8BBE\u5907\u5173\u6CE8\u6D41",
+    acctT: "\u6211\u7684\u8D26\u53F7\u6570\u636E(\u521B\u4F5C\u8005\u65E9\u62A5)",
+    acctSub: "\u4E00\u952E\u586B\u5165\u521B\u5EFA\u8868\u5355\u2014\u2014\u6BCF\u5929\u65E9\u4E0A\u81EA\u52A8\u91C7\u4F60\u7684\u521B\u4F5C\u8005\u540E\u53F0,\u589E\u91CF\u7ECF\u5FEB\u7167 diff \u6C47\u8FDB\u6BCF\u65E5\u65E9\u62A5",
+    acctXhs: "\u5C0F\u7EA2\u4E66 \xB7 \u521B\u4F5C\u6570\u636E\u603B\u89C8",
+    acctXhsSum: "\u5C0F\u7EA2\u4E66 \xB7 \u8FD1\u671F\u7B14\u8BB0\u6C47\u603B",
+    acctBili: "B\u7AD9 \xB7 \u6211\u7684\u8D26\u53F7",
+    acctToutiao: "\u5934\u6761 \xB7 \u540E\u53F0\u6587\u7AE0\u6570\u636E",
     cronBad: "cron \u683C\u5F0F\u4E0D\u5BF9(5 \u6BB5:\u5206 \u65F6 \u65E5 \u6708 \u5468)",
     cronNext: "\u4E0B\u6B21\u6267\u884C:",
     run: "\u8FD0\u884C",
@@ -1039,6 +1045,12 @@ var STR = {
     followBili: "Bilibili following feed (no id needed)",
     followWeibo: "Weibo following feed",
     followTwitter: "Twitter device-follow stream",
+    acctT: "My account data (creator morning report)",
+    acctSub: "One click fills the create form \u2014 your creator dashboards get collected every morning; increments flow into the daily digest via snapshot diff",
+    acctXhs: "Xiaohongshu \xB7 creator overview",
+    acctXhsSum: "Xiaohongshu \xB7 recent notes summary",
+    acctBili: "Bilibili \xB7 my account",
+    acctToutiao: "Toutiao \xB7 backend articles",
     cronBad: "Bad cron (5 fields: min hour dom mon dow)",
     cronNext: "Next run:",
     run: "Run",
@@ -1790,6 +1802,8 @@ function Panel() {
   const [cdp, setCdp] = (0, import_react.useState)(null);
   const [accOpen, setAccOpen] = (0, import_react.useState)(null);
   const [toastQ, setToastQ] = (0, import_react.useState)(0);
+  const [noteId, setNoteId] = (0, import_react.useState)(null);
+  const sweepCancelRef = (0, import_react.useRef)(false);
   const t2 = (k) => STR[lang][k] ?? STR.zh[k];
   const showToast = (msg, ok) => {
     setToast({
@@ -3247,7 +3261,6 @@ ${c.description}`,
       className: "o4-load"
     }, "\u2014") : null));
   };
-  const sweepCancelRef = (0, import_react.useRef)(false);
   const runSweep = async () => {
     if (sweep.busy) {
       sweepCancelRef.current = true;
@@ -3505,6 +3518,66 @@ ${r.text}`).join("\n\n")).then((ok) => showToast(ok ? t2("copied") : t2("errReq"
           setSchedSite(cmd);
           setSchedCron("0 9,13,19 * * *");
           showToast(t2("followSub"), true);
+        }
+      }, label, (0, import_react.createElement)("span", {
+        className: "mono"
+      }, cmd), (0, import_react.createElement)("span", {
+        className: "o4arr",
+        style: {
+          color: "#5F6873",
+          display: "flex"
+        }
+      }, ic("chev-r", true)))))),
+      // 账号数据早报(0.2.1 P0,12月爆发点1:内容变现浪潮的数据回流半边)——创作者后台
+      // 零参命令面板化(manifest 实取:xiaohongshu creator-stats/creator-notes-summary、
+      // bilibili me、toutiao articles 均无必填参数;bilibili creator-stats 需 bvid*、
+      // douyin stats 需作品 id,保持 SKILL.md agent 配方路径,不对产品 UI 猜参数)。
+      // cron 每日一次早间,增量经快照 diff 自动汇进每日 digest 聚合早报
+      (0, import_react.createElement)("div", {
+        className: "o4-card",
+        style: {
+          marginBottom: "10px"
+        }
+      }, (0, import_react.createElement)("div", {
+        className: "o4-h3"
+      }, (0, import_react.createElement)("span", {
+        className: "o4-miniico"
+      }, ic("alert", true)), t2("acctT")), (0, import_react.createElement)("div", {
+        className: "o4-sub"
+      }, t2("acctSub")), (0, import_react.createElement)("div", {
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          gap: "6px",
+          marginTop: "8px"
+        }
+      }, ...[
+        [
+          t2("acctXhs"),
+          "site xiaohongshu creator-stats"
+        ],
+        [
+          t2("acctXhsSum"),
+          "site xiaohongshu creator-notes-summary"
+        ],
+        [
+          t2("acctBili"),
+          "site bilibili me"
+        ],
+        [
+          t2("acctToutiao"),
+          "site toutiao articles"
+        ]
+      ].map(([label, cmd]) => (0, import_react.createElement)("div", {
+        key: cmd,
+        className: "o4-qrow",
+        role: "button",
+        tabIndex: 0,
+        onKeyDown: keyActivate,
+        onClick: () => {
+          setSchedSite(cmd);
+          setSchedCron("0 9 * * *");
+          showToast(t2("acctSub"), true);
         }
       }, label, (0, import_react.createElement)("span", {
         className: "mono"
@@ -3958,15 +4031,6 @@ ${r.text}`).join("\n\n")).then((ok) => showToast(ok ? t2("copied") : t2("errReq"
                     streak += 1;
                   }
                 }
-                const [noteId1, setNoteId1] = (0, import_react.useState)(null);
-                return streak >= 2 ? (0, import_react.createElement)("span", {
-                  className: "o4-bdg w",
-                  title: t2("failStreakTip"),
-                  style: {
-                    cursor: "pointer"
-                  },
-                  onClick: () => setNoteId1(noteId1 === s.id ? null : s.id)
-                }, `\u2717 ${t2("failStreak")} ${streak}`) : null;
               })(),
               (() => {
                 const siteName = s.site.replace(/^\s*site\s+/i, "").trim().split(/\s+/)[0] ?? "";
